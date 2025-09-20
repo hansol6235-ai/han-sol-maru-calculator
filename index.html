@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한솔마루 시공 견적 계산기</title>
+    <style>
+        /* style.css 파일 내용 */
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+
+        body {
+            font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .calculator-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            width: 95%;
+            max-width: 550px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #34495e;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #area-input {
+            width: 180px;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        #area-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .options-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 130px; 
+            height: 130px; 
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background-color: #fafafa;
+            cursor: pointer;
+            text-align: center;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .option-btn.selected {
+            border-color: #3498db;
+            background-color: #eaf6ff;
+        }
+
+        .option-btn img {
+            width: 80px;
+            height: 80px; 
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+
+        .skirting-svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 8px;
+            color: black;
+        }
+
+        .skirting-svg circle, .skirting-svg line {
+            stroke-linecap: round;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            background-color: #fafafa;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .checkbox-label:has(input:checked) {
+            background-color: #eaf6ff;
+            border-color: #3498db;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 30px;
+            align-items: stretch;
+        }
+
+        .next-btn, .back-btn, #reset-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .next-btn, #reset-btn {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .next-btn:disabled, #reset-btn:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .back-btn {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .result-box {
+            background-color: #eaf6ff;
+            border: 2px solid #3498db;
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .result-price {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2980b9;
+            margin: 5px 0;
+        }
+
+        .result-price-separator {
+            font-size: 24px;
+            font-weight: 600;
+            color: #7f8c8d;
+            margin: 0;
+        }
+
+        .disclaimer {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <h1>한솔마루 시공 견적 계산기</h1>
+        <div id="step-1" class="step">
+            <h2>01. 전용면적(㎡)을 입력해 주세요.</h2>
+            <div class="input-group">
+                <input type="number" id="area-input" placeholder="예: 84.99">
+                <span>㎡</span>
+            </div>
+            <button id="step-1-next-btn" class="next-btn" disabled>다음</button>
+        </div>
+
+        <div id="step-2" class="step" style="display:none;">
+            <h2>02. 확장 여부를 선택해 주세요.</h2>
+            <div class="options-group">
+                <button class="option-btn" data-value="non-extended">
+                    <img src="images/non-extended.png" alt="비확장형 아이콘">
+                    <span>비확장형</span>
+                </button>
+                <button class="option-btn" data-value="extended">
+                    <img src="images/extended.png" alt="확장형 아이콘">
+                    <span>확장형</span>
+                </button>
+            </div>
+            <div class="btn-group">
+                <button class="back-btn">돌아가기</button>
+                <button id="step-2-next-btn" class="next-btn" disabled>다음</button>
+            </div>
+        </div>
+        
+        <div id="step-2-sub" class="step" style="display:none;">
+            <h2>02-1. 확장 시공 범위를 선택해 주세요.</h2>
+            <div class="options-group">
+                <label class="checkbox-label"><input type="checkbox" data-value="living-room"> 거실</label>
+                <label class="checkbox-label"><input type="checkbox" data-value="room-1"> 방1</label>
+                <label class="checkbox-label"><input type="checkbox" data-value="room-2"> 방2</label>
+                <label class="checkbox-label"><input type="checkbox" data-value="room-3"> 방3</label>
+                <label class="checkbox-label"><input type="checkbox" data-value="room-4"> 방4</label>
+            </div>
+            <div class="btn-group">
+                <button class="back-btn">돌아가기</button>
+                <button id="step-2-sub-next-btn" class="next-btn" disabled>다음</button>
+            </div>
+        </div>
+
+        <div id="step-3" class="step" style="display:none;">
+            <h2>03. 한솔마루 종류를 선택해 주세요.</h2>
+            <div class="options-group">
+                <button class="option-btn" data-value="hansol-sb-kang">
+                    <img src="images/hansol-sb-kang.png" alt="한솔SB강">
+                    <span>한솔SB강</span>
+                </button>
+                <button class="option-btn" data-value="hansol-sb-stone">
+                    <img src="images/hansol-sb-stone.png" alt="한솔SB스톤">
+                    <span>한솔SB스톤</span>
+                </button>
+                <button class="option-btn" data-value="hansol-ultra-hap">
+                    <img src="images/hansol-ultra-hap.png" alt="한솔울트라(합판)">
+                    <span>한솔울트라(합판)</span>
+                </button>
+                <button class="option-btn" data-value="skin-floor">
+                    <img src="images/skin-floor.png" alt="스킨플로어">
+                    <span>스킨플로어</span>
+                </button>
+                <button class="option-btn" data-value="enhanced">
+                    <img src="images/enhanced.png" alt="강화마루">
+                    <span>강화마루</span>
+                </button>
+            </div>
+            <div class="btn-group">
+                <button class="back-btn">돌아가기</button>
+                <button id="step-3-next-btn" class="next-btn" disabled>다음</button>
+            </div>
+        </div>
+
+        <div id="step-4" class="step" style="display:none;">
+            <h2 id="size-step-title"></h2>
+            <div class="options-group" id="size-options-group">
+            </div>
+            <div class="btn-group">
+                <button class="back-btn">돌아가기</button>
+                <button id="step-4-next-btn" class="next-btn" disabled>다음</button>
+            </div>
+        </div>
+        
+        <div id="step-5" class="step" style="display:none;">
+            <h2>05. 걸레받이 시공 여부</h2>
+            <div class="options-group">
+                <button class="option-btn" data-value="skirting-yes">
+                    <svg class="skirting-svg" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="12" fill="none" />
+                    </svg>
+                    <span>시공요청</span>
+                </button>
+                <button id="skirting-no-btn" class="option-btn" data-value="skirting-no">
+                    <svg class="skirting-svg" viewBox="0 0 100 100">
+                        <line x1="20" y1="20" x2="80" y2="80" stroke="currentColor" stroke-width="12" />
+                        <line x1="80" y1="20" x2="20" y2="80" stroke="currentColor" stroke-width="12" />
+                    </svg>
+                    <span>선시공</span>
+                </button>
+            </div>
+            <div class="btn-group">
+                <button class="back-btn">돌아가기</button>
+                <button id="step-5-next-btn" class="next-btn" disabled>견적 계산하기</button>
+            </div>
+        </div>
+
+        <div id="result-step" class="step" style="display:none;">
+            <h2>예상 견적 금액</h2>
+            <div class="result-box">
+                <p class="result-price" id="result-min-price">0원</p>
+                <p class="result-price-separator">~</p>
+                <p class="result-price" id="result-max-price">0원</p>
+            </div>
+            <p class="disclaimer">
+                * 위 금액은 자재비와 시공비를 포함한 예상 비용입니다.<br>
+                정확한 견적은 현장 실측 후 결정됩니다.
+            </p>
+            <div class="btn-group">
+                <button class="back-btn">돌아가기</button>
+                <button id="reset-btn" class="next-btn">처음부터 다시</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // script.js 파일 내용
+        document.addEventListener('DOMContentLoaded', () => {
+            const steps = document.querySelectorAll('.step');
+            const areaInput = document.getElementById('area-input');
+            const step1NextBtn = document.getElementById('step-1-next-btn');
+            const step2NextBtn = document.getElementById('step-2-next-btn');
+            const step2SubNextBtn = document.getElementById('step-2-sub-next-btn');
+            const step3NextBtn = document.getElementById('step-3-next-btn');
+            const step4NextBtn = document.getElementById('step-4-next-btn');
+            const step5NextBtn = document.getElementById('step-5-next-btn');
+            const backBtns = document.querySelectorAll('.back-btn');
+            const optionBtns = document.querySelectorAll('.option-btn');
+            const checkboxes = document.querySelectorAll('#step-2-sub input[type="checkbox"]');
+            const sizeOptionsGroup = document.getElementById('size-options-group');
+            const sizeStepTitle = document.getElementById('size-step-title');
+            const resultMinPrice = document.getElementById('result-min-price');
+            const resultMaxPrice = document.getElementById('result-max-price');
+            const resetBtn = document.getElementById('reset-btn');
+            const skirtingNoBtn = document.getElementById('skirting-no-btn');
+        
+            let currentStepIndex = 0;
+            let selectedOptions = {};
+            let calculationData = {};
+        
+            const priceListPerPy = {
+                'hansol-sb-kang': { 
+                    '95x800': { min: 90000, max: 90000 },
+                    '143x1205': { min: 90000, max: 90000 },
+                    '165x1205': { min: 90000, max: 90000 }
+                },
+                'hansol-sb-stone': {
+                    '395x795': { min: 93000, max: 93000 },
+                    '600x1200': { min: 120000, max: 120000 },
+                    '600x600': { min: 135000, max: 135000 },
+                    '800x800': { min: 140000, max: 140000 }
+                },
+                'hansol-ultra-hap': { 
+                    '95x800': { min: 100000, max: 100000 },
+                    '165x800': { min: 110000, max: 110000 }
+                },
+                'skin-floor': {
+                    'whole': { min: 120000, max: 120000 }
+                },
+                'enhanced': { 
+                    '100x800': { min: 90000, max: 90000 },
+                    '190x1200': { min: 80000, max: 80000 },
+                    '390x1200': { min: 85000, max: 85000 }
+                }
+            };
+            
+            // 제품별 로스율 데이터
+            const wastageRates = {
+                'hansol-sb-kang': {
+                    '95x800': 1.05,
+                    '143x1205': 1.07,
+                    '165x1205': 1.07
+                },
+                'hansol-sb-stone': {
+                    '395x795': 1.13,
+                    '600x1200': 1.2,
+                    '600x600': 1.2,
+                    '800x800': 1.2
+                },
+                'hansol-ultra-hap': {
+                    '95x800': 1.05,
+                    '165x800': 1.07
+                },
+                'skin-floor': {
+                    'whole': 1.1
+                },
+                'enhanced': {
+                    '100x800': 1.05,
+                    '190x1200': 1.07,
+                    '390x1200': 1.08
+                }
+            };
+        
+            const textureData = {
+                'hansol-sb-kang': {
+                    title: '04. 한솔SB강 규격을 선택해 주세요.',
+                    sizes: [
+                        { value: '95x800', text: '95 x 800' },
+                        { value: '143x1205', text: '143 x 1205' },
+                        { value: '165x1205', text: '165 x 1205' }
+                    ]
+                },
+                'hansol-sb-stone': {
+                    title: '04. 한솔SB스톤 규격을 선택해 주세요.',
+                    sizes: [
+                        { value: '395x795', text: '395 x 795' },
+                        { value: '600x1200', text: '600 x 1200' },
+                        { value: '600x600', text: '600 x 600' },
+                        { value: '800x800', text: '800 x 800' }
+                    ]
+                },
+                'hansol-ultra-hap': {
+                    title: '04. 한솔울트라(합판) 규격을 선택해 주세요.',
+                    sizes: [
+                        { value: '95x800', text: '95 x 800' },
+                        { value: '165x800', text: '165 x 800' }
+                    ]
+                },
+                'skin-floor': {
+                    title: '04. 스킨플로어를 선택하셨습니다.',
+                    sizes: [{ value: 'whole', text: '전체' }]
+                },
+                'enhanced': {
+                    title: '04. 강화마루 규격을 선택해 주세요.',
+                    sizes: [
+                        { value: '100x800', text: '100 x 800' },
+                        { value: '190x1200', text: '190 x 1200' },
+                        { value: '390x1200', text: '390 x 1200' }
+                    ]
+                }
+            };
+        
+            const showStep = (stepIndex) => {
+                steps.forEach((step, index) => {
+                    step.style.display = index === stepIndex ? 'block' : 'none';
+                });
+                currentStepIndex = stepIndex;
+                updateButtons();
+            };
+        
+            const updateButtons = () => {
+                if (currentStepIndex === 0) {
+                    step1NextBtn.disabled = !areaInput.value || parseFloat(areaInput.value) <= 0;
+                } else if (currentStepIndex === 1) {
+                    const selectedBtn = document.querySelector('#step-2 .option-btn.selected');
+                    step2NextBtn.disabled = !selectedBtn;
+                } else if (currentStepIndex === 2) {
+                    const checkedBoxes = document.querySelectorAll('#step-2-sub input[type="checkbox"]:checked');
+                    step2SubNextBtn.disabled = checkedBoxes.length === 0;
+                } else if (currentStepIndex === 3) {
+                    const selectedBtn = document.querySelector('#step-3 .option-btn.selected');
+                    step3NextBtn.disabled = !selectedBtn;
+                } else if (currentStepIndex === 4) {
+                    const selectedBtn = document.querySelector('#step-4 .option-btn.selected');
+                    step4NextBtn.disabled = !selectedBtn;
+                } else if (currentStepIndex === 5) {
+                    const selectedBtn = document.querySelector('#step-5 .option-btn.selected');
+                    step5NextBtn.disabled = !selectedBtn;
+                }
+            };
+        
+            const clearSelections = () => {
+                document.querySelectorAll('.option-btn.selected').forEach(btn => btn.classList.remove('selected'));
+                document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => cb.checked = false);
+            };
+        
+            areaInput.addEventListener('input', updateButtons);
+        
+            step1NextBtn.addEventListener('click', () => {
+                selectedOptions.area = parseFloat(areaInput.value);
+                showStep(1);
+            });
+        
+            step2NextBtn.addEventListener('click', () => {
+                const selectedValue = document.querySelector('#step-2 .option-btn.selected').dataset.value;
+                selectedOptions.extension = selectedValue;
+                if (selectedValue === 'extended') {
+                    showStep(2);
+                } else {
+                    selectedOptions.extendedRooms = [];
+                    showStep(3);
+                }
+            });
+        
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', updateButtons);
+            });
+            
+            step2SubNextBtn.addEventListener('click', () => {
+                selectedOptions.extendedRooms = Array.from(checkboxes)
+                    .filter(cb => cb.checked)
+                    .map(cb => cb.dataset.value);
+                showStep(3);
+            });
+        
+            step3NextBtn.addEventListener('click', () => {
+                const selectedValue = document.querySelector('#step-3 .option-btn.selected').dataset.value;
+                selectedOptions.type = selectedValue;
+                
+                const typeData = textureData[selectedValue];
+                sizeStepTitle.textContent = typeData.title;
+                
+                sizeOptionsGroup.innerHTML = '';
+                typeData.sizes.forEach(size => {
+                    const button = document.createElement('button');
+                    button.className = 'option-btn';
+                    button.dataset.value = size.value;
+                    
+                    const img = document.createElement('img');
+                    let imagePath = '';
+                    if (selectedValue === 'skin-floor' || selectedValue === 'enhanced') {
+                        imagePath = `images/${selectedValue}.png`;
+                    } else {
+                        imagePath = `images/${selectedValue}-${size.value.replace('x', '-')}.png`;
+                    }
+                    img.src = imagePath;
+                    img.alt = size.text;
+        
+                    const span = document.createElement('span');
+                    span.textContent = size.text;
+                    
+                    button.appendChild(img);
+                    button.appendChild(span);
+                    sizeOptionsGroup.appendChild(button);
+                });
+        
+                document.querySelectorAll('#step-4 .option-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('#step-4 .option-btn').forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        updateButtons();
+                    });
+                });
+        
+                showStep(4);
+            });
+        
+            step4NextBtn.addEventListener('click', () => {
+                const selectedValue = document.querySelector('#step-4 .option-btn.selected').dataset.value;
+                selectedOptions.size = selectedValue;
+        
+                // 강화마루 선택 시 '선시공' 버튼 숨기기
+                if (selectedOptions.type === 'enhanced') {
+                    skirtingNoBtn.style.display = 'none';
+                } else {
+                    skirtingNoBtn.style.display = ''; // 다른 제품 선택 시 다시 보이게
+                }
+        
+                showStep(5);
+            });
+        
+            step5NextBtn.addEventListener('click', () => {
+                const selectedValue = document.querySelector('#step-5 .option-btn.selected').dataset.value;
+                selectedOptions.skirting = selectedValue;
+        
+                let totalArea = selectedOptions.area;
+                
+                totalArea = totalArea * 0.9;
+                
+                if (selectedOptions.extension === 'extended') {
+                    const extendedAreaPerRoom = 3;
+                    const livingRoomArea = 6;
+                    selectedOptions.extendedRooms.forEach(room => {
+                        if (room === 'living-room') {
+                            totalArea += livingRoomArea;
+                        } else {
+                            totalArea += extendedAreaPerRoom;
+                        }
+                    });
+                }
+                
+                const totalPy = totalArea / 3.24;
+                
+                const selectedWastageRate = wastageRates[selectedOptions.type][selectedOptions.size];
+                const materialPy = totalPy * selectedWastageRate;
+                
+                const materialPrices = priceListPerPy[selectedOptions.type][selectedOptions.size];
+                
+                let calculatedPrice = materialPy * materialPrices.min;
+        
+                if (selectedOptions.skirting === 'skirting-yes') {
+                    calculatedPrice += totalPy * 6000;
+                }
+        
+                const minPrice = calculatedPrice * 0.98;
+                const maxPrice = calculatedPrice * 1.07;
+                
+                const roundedMin = Math.round(minPrice / 10000) * 10000;
+                const roundedMax = Math.round(maxPrice / 10000) * 10000;
+                
+                resultMinPrice.textContent = `${roundedMin.toLocaleString()}원`;
+                resultMaxPrice.textContent = `${roundedMax.toLocaleString()}원`;
+                
+                showStep(6);
+            });
+        
+            backBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    clearSelections();
+                    if (currentStepIndex === 6) {
+                        showStep(5);
+                    } else if (currentStepIndex === 2) {
+                        showStep(1);
+                    } else if (currentStepIndex > 0) {
+                        showStep(currentStepIndex - 1);
+                    }
+                });
+            });
+        
+            optionBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const parentGroup = btn.closest('.options-group');
+                    parentGroup.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    updateButtons();
+                });
+            });
+        
+            resetBtn.addEventListener('click', () => {
+                showStep(0);
+                clearSelections();
+                areaInput.value = '';
+                updateButtons();
+            });
+        
+            showStep(0);
+        });
+    </script>
+</body>
+</html>
